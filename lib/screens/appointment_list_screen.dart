@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:omega_clothing/models/appointment.dart';
-import 'package:omega_clothing/services/appointment_service.dart';
-import 'package:omega_clothing/services/client_service.dart';
-import 'package:omega_clothing/screens/appointment_form_screen.dart'; // Added back
+import 'package:gestion_couture/models/appointment.dart';
+import 'package:gestion_couture/services/appointment_service.dart';
+import 'package:gestion_couture/services/client_service.dart';
+import 'package:gestion_couture/screens/appointment_form_screen.dart'; // Added back
 import 'package:intl/intl.dart';
 
 class AppointmentListScreen extends StatefulWidget {
@@ -116,3 +116,4 @@ class _AppointmentListScreenState extends State<AppointmentListScreen> {
     );
   }
 }
+

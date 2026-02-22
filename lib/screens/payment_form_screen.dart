@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:omega_clothing/models/payment.dart';
-import 'package:omega_clothing/services/payment_service.dart';
+import 'package:gestion_couture/models/payment.dart';
+import 'package:gestion_couture/services/payment_service.dart';
 import 'package:intl/intl.dart';
 
 class PaymentFormScreen extends StatefulWidget {
@@ -139,3 +139,4 @@ class _PaymentFormScreenState extends State<PaymentFormScreen> {
     );
   }
 }
+

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:omega_clothing/models/order.dart';
-import 'package:omega_clothing/services/order_service.dart';
-import 'package:omega_clothing/screens/order_form_screen.dart';
-import 'package:omega_clothing/screens/order_detail_screen.dart';
+import 'package:gestion_couture/models/order.dart';
+import 'package:gestion_couture/services/order_service.dart';
+import 'package:gestion_couture/screens/order_form_screen.dart';
+import 'package:gestion_couture/screens/order_detail_screen.dart';
 import 'package:intl/intl.dart';
 
 class OrderListScreen extends StatefulWidget {
@@ -171,10 +171,14 @@ class _OrderListScreenState extends State<OrderListScreen> {
 
   IconData _getIconForOrderStatus(OrderStatus status) {
     switch (status) {
-      case OrderStatus.inProgress:
+      case OrderStatus.waiting:
         return Icons.hourglass_empty;
-      case OrderStatus.inTailoring:
+      case OrderStatus.cutting:
         return Icons.content_cut;
+      case OrderStatus.tailoring:
+        return Icons.dry_cleaning;
+      case OrderStatus.finishing:
+        return Icons.auto_fix_high;
       case OrderStatus.ready:
         return Icons.check_circle_outline;
       case OrderStatus.delivered:
@@ -182,3 +186,4 @@ class _OrderListScreenState extends State<OrderListScreen> {
     }
   }
 }
+

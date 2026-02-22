@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:omega_clothing/models/client.dart';
-import 'package:omega_clothing/models/measurement.dart';
-import 'package:omega_clothing/services/client_service.dart';
-import 'package:omega_clothing/services/measurement_service.dart';
-import 'package:omega_clothing/screens/measurement_form_screen.dart';
+import 'package:gestion_couture/models/client.dart';
+import 'package:gestion_couture/models/measurement.dart';
+import 'package:gestion_couture/services/client_service.dart';
+import 'package:gestion_couture/services/measurement_service.dart';
+import 'package:gestion_couture/screens/measurement_form_screen.dart';
 import 'package:intl/intl.dart';
 import 'dart:io';
 
@@ -130,3 +130,4 @@ class _MeasurementListScreenState extends State<MeasurementListScreen> {
     );
   }
 }
+

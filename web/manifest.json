@@ -1,6 +1,6 @@
 {
-    "name": "omega_clothing",
-    "short_name": "omega_clothing",
+    "name": "gestion_couture",
+    "short_name": "gestion_couture",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
@@ -33,3 +33,4 @@
         }
     ]
 }
+

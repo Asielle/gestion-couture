@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:omega_clothing/models/client.dart';
-import 'package:omega_clothing/models/order.dart';
-import 'package:omega_clothing/models/payment.dart';
-import 'package:omega_clothing/services/client_service.dart';
-import 'package:omega_clothing/services/order_service.dart';
-import 'package:omega_clothing/services/payment_service.dart';
-import 'package:omega_clothing/screens/order_form_screen.dart';
-import 'package:omega_clothing/screens/payment_form_screen.dart'; // Will create this next
+import 'package:gestion_couture/models/client.dart';
+import 'package:gestion_couture/models/order.dart';
+import 'package:gestion_couture/models/payment.dart';
+import 'package:gestion_couture/services/client_service.dart';
+import 'package:gestion_couture/services/order_service.dart';
+import 'package:gestion_couture/services/payment_service.dart';
+import 'package:gestion_couture/services/measurement_service.dart';
+import 'package:gestion_couture/services/pdf_service.dart';
+import 'package:gestion_couture/models/measurement.dart';
+import 'package:gestion_couture/screens/order_form_screen.dart';
+import 'package:gestion_couture/screens/payment_form_screen.dart'; // Will create this next
+// ignore_for_file: use_build_context_synchronously
 import 'package:intl/intl.dart';
 
 class OrderDetailScreen extends StatefulWidget {
   final int orderId;
-
   const OrderDetailScreen({super.key, required this.orderId});
 
   @override
@@ -21,11 +24,14 @@ class OrderDetailScreen extends StatefulWidget {
 class _OrderDetailScreenState extends State<OrderDetailScreen> {
   late Future<Order?> _orderFuture;
   Client? _client;
+  Measurement? _measurement;
   List<Payment> _payments = [];
 
   final OrderService _orderService = OrderService();
   final ClientService _clientService = ClientService();
   final PaymentService _paymentService = PaymentService();
+  final MeasurementService _measurementService = MeasurementService();
+  final PdfService _pdfService = PdfService();
 
   @override
   void initState() {
@@ -39,11 +45,15 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     if (order != null) {
       _client = await _clientService.getClientById(order.clientId);
       _payments = await _paymentService.getPaymentsForOrder(order.id!);
+      if (order.measurementId != null) {
+        _measurement = await _measurementService.getMeasurementById(order.measurementId!);
+      }
     }
     if (mounted) {
       setState(() {}); // Trigger rebuild to show client and payments
     }
   }
+
 
   Future<void> _showDeleteConfirmationDialog(Order order) async {
     final bool? confirmed = await showDialog<bool>( // Capture the result of the dialog
@@ -85,18 +95,44 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       appBar: AppBar(
         title: const Text('Détails de la commande'),
         actions: [
+          FutureBuilder<Order?>(
+            future: _orderFuture,
+            builder: (context, snapshot) {
+              if (snapshot.hasData && snapshot.data != null && _client != null) {
+                return Row(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.picture_as_pdf),
+                      tooltip: 'Partager le reçu PDF',
+                      onPressed: () {
+                        final localContext = context;
+                        _pdfService.generateAndShareOrderReceipt(
+                          localContext,
+                          snapshot.data!,
+                          _client!,
+                          _measurement,
+                        );
+                      },
+                    ),
+                    // WhatsApp/share removed per privacy requirements
+                  ],
+                );
+              }
+              return const SizedBox.shrink();
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.edit),
             onPressed: () async {
               final order = await _orderFuture;
               if (order != null) {
-                if (!mounted) return; // Add this line
-                await Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => OrderFormScreen(order: order),
-                  ),
+                if (!mounted) return;
+                final navigator = Navigator.of(context);
+                final route = MaterialPageRoute(
+                  builder: (context) => OrderFormScreen(order: order),
                 );
+                await navigator.push(route);
+                if (!mounted) return;
                 _loadOrderData(); // Reload data after editing
               }
             },
@@ -146,10 +182,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         onPressed: () async {
           // Add new payment
           if (!mounted) return; // Check if the widget is still mounted
-          // ignore: use_build_context_synchronously
-          await Navigator.of(context).push( // Explicitly use Navigator.of(context)
+          final navigator = Navigator.of(context);
+          await navigator.push(
             MaterialPageRoute(builder: (ctx) => PaymentFormScreen(orderId: widget.orderId)),
           );
+          if (!mounted) return;
           _loadOrderData(); // Reload payments after adding new one
         },
         child: const Icon(Icons.attach_money), // Icon for payment
@@ -207,7 +244,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Client: ${_client!.name}', style: Theme.of(context).textTheme.titleMedium),
-            Text('Téléphone: ${_client!.phone}'),
+            // Phone display removed per privacy requirements
             // TODO: Add link to client details screen
           ],
         ),
@@ -240,3 +277,4 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     );
   }
 }
+

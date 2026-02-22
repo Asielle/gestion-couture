@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:omega_clothing/models/appointment.dart';
-import 'package:omega_clothing/models/client.dart'; // Assuming Client model exists
-import 'package:omega_clothing/services/appointment_service.dart';
-import 'package:omega_clothing/services/client_service.dart'; // Assuming ClientService exists
+import 'package:gestion_couture/models/appointment.dart';
+import 'package:gestion_couture/models/client.dart'; // Assuming Client model exists
+import 'package:gestion_couture/services/appointment_service.dart';
+import 'package:gestion_couture/services/client_service.dart'; // Assuming ClientService exists
 import 'package:intl/intl.dart';
-import 'package:omega_clothing/utils/extensions.dart'; // Import the new extensions file
+// ignore_for_file: use_build_context_synchronously
+import 'package:gestion_couture/utils/extensions.dart'; // Import the new extensions file
 
 class AppointmentFormScreen extends StatefulWidget {
   final Appointment? appointment; // Optional appointment for editing
@@ -79,32 +80,33 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
       firstDate: DateTime(2000),
       lastDate: DateTime(2101),
     );
-    if (pickedDate != null) {
-      if (!mounted) return;
-      final TimeOfDay? pickedTime = await showTimePicker(
-        context: context,
-        initialTime: TimeOfDay.fromDateTime(_selectedDateTime),
-      );
-      if (pickedTime != null) {
-        setState(() {
-          _selectedDateTime = DateTime(
-            pickedDate.year,
-            pickedDate.month,
-            pickedDate.day,
-            pickedTime.hour,
-            pickedTime.minute,
-          );
-        });
-      }
+    if (pickedDate == null) return;
+    if (!mounted) return;
+    final localContext = context;
+    final TimeOfDay? pickedTime = await showTimePicker(
+      context: localContext,
+      initialTime: TimeOfDay.fromDateTime(_selectedDateTime),
+    );
+    if (pickedTime != null) {
+      setState(() {
+        _selectedDateTime = DateTime(
+          pickedDate.year,
+          pickedDate.month,
+          pickedDate.day,
+          pickedTime.hour,
+          pickedTime.minute,
+        );
+      });
     }
   }
 
   Future<void> _saveAppointment() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
     if (_formKey.currentState!.validate()) {
       if (_selectedClient == null) {
         if (!mounted) return;
-        // ignore: use_build_context_synchronously
-        ScaffoldMessenger.of(context).showSnackBar(
+        messenger.showSnackBar(
           const SnackBar(content: Text('Veuillez sélectionner un client.')),
         );
         return;
@@ -125,18 +127,18 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
       if (widget.appointment == null) {
         await _appointmentService.insertAppointment(appointment);
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
+        messenger.showSnackBar(
           const SnackBar(content: Text('Rendez-vous ajouté avec succès!')),
         );
       } else {
         await _appointmentService.updateAppointment(appointment);
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
+        messenger.showSnackBar(
           const SnackBar(content: Text('Rendez-vous mis à jour avec succès!')),
         );
       }
       if (!mounted) return;
-      Navigator.pop(context);
+      navigator.pop();
     }
   }
 
@@ -242,3 +244,4 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
     );
   }
 }
+

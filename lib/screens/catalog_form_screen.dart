@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:omega_clothing/models/clothing_model.dart';
-import 'package:omega_clothing/services/clothing_model_service.dart';
+import 'package:gestion_couture/models/clothing_model.dart';
+import 'package:gestion_couture/services/clothing_model_service.dart';
+// ignore_for_file: use_build_context_synchronously
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 
@@ -19,6 +20,7 @@ class _CatalogFormScreenState extends State<CatalogFormScreen> {
 
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
+  String _selectedCategory = 'Inspiration';
 
   File? _pickedImage;
   final ImagePicker _picker = ImagePicker();
@@ -29,6 +31,7 @@ class _CatalogFormScreenState extends State<CatalogFormScreen> {
     if (widget.model != null) {
       _nameController.text = widget.model!.name;
       _descriptionController.text = widget.model!.description ?? '';
+      _selectedCategory = widget.model!.category;
       _pickedImage = File(widget.model!.photoPath);
     }
   }
@@ -58,30 +61,34 @@ class _CatalogFormScreenState extends State<CatalogFormScreen> {
         return;
       }
 
+      final messenger = ScaffoldMessenger.of(context);
+      final navigator = Navigator.of(context);
+
       final now = DateTime.now();
       final model = ClothingModel(
         id: widget.model?.id,
         name: _nameController.text,
         description: _descriptionController.text,
         photoPath: _pickedImage!.path,
+        category: _selectedCategory,
         createdAt: widget.model?.createdAt ?? now,
       );
 
       if (widget.model == null) {
         await _modelService.insertModel(model);
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
+        messenger.showSnackBar(
           const SnackBar(content: Text('Modèle ajouté avec succès!')),
         );
       } else {
         await _modelService.updateModel(model);
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
+        messenger.showSnackBar(
           const SnackBar(content: Text('Modèle mis à jour avec succès!')),
         );
       }
       if (mounted) {
-        Navigator.pop(context);
+        navigator.pop();
       }
     }
   }
@@ -114,9 +121,10 @@ class _CatalogFormScreenState extends State<CatalogFormScreen> {
                   ),
                 );
                 if (confirm == true) {
+                  final navigator = Navigator.of(context);
                   await _modelService.deleteModel(widget.model!.id!);
                   if (!mounted) return;
-                  Navigator.pop(context);
+                  navigator.pop();
                 }
               },
             ),
@@ -129,6 +137,19 @@ class _CatalogFormScreenState extends State<CatalogFormScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              DropdownButtonFormField<String>(
+                value: _selectedCategory,
+                decoration: const InputDecoration(
+                  labelText: 'Type de modèle',
+                  border: OutlineInputBorder(),
+                ),
+                items: const [
+                  DropdownMenuItem(value: 'Inspiration', child: Text('Inspiration (Internet / Magazine)')),
+                  DropdownMenuItem(value: 'Création', child: Text('Ma Création (Fait par moi)')),
+                ],
+                onChanged: (v) => setState(() => _selectedCategory = v!),
+              ),
+              const SizedBox(height: 16.0),
               TextFormField(
                 controller: _nameController,
                 decoration: const InputDecoration(
@@ -194,3 +215,4 @@ class _CatalogFormScreenState extends State<CatalogFormScreen> {
     );
   }
 }
+

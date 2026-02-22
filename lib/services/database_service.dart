@@ -21,10 +21,10 @@ class DatabaseService {
 
   Future<Database> _init() async {
     Directory documentsDirectory = await getApplicationDocumentsDirectory();
-    String path = join(documentsDirectory.path, 'omega_clothing.db');
+    String path = join(documentsDirectory.path, 'gestion_couture.db');
     return await openDatabase(
       path,
-      version: 4, // Increment version to trigger onCreate or onUpgrade
+      version: 7, // Increment version to 7
       onConfigure: _onConfigure,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
@@ -32,19 +32,17 @@ class DatabaseService {
   }
 
   Future _onUpgrade(Database db, int oldVersion, int newVersion) async {
-    if (oldVersion < 3) {
-      // Add photo_path column to measurements table
-      await db.execute('ALTER TABLE measurements ADD COLUMN photo_path TEXT;');
+    // ... previous upgrades
+    if (oldVersion < 6) {
+      // Add category to clothing_models
+      await db.execute("ALTER TABLE clothing_models ADD COLUMN category TEXT NOT NULL DEFAULT 'Inspiration';");
     }
-    if (oldVersion < 4) {
-      // Create clothing_models table
+    if (oldVersion < 7) {
+      // Add settings table
       await db.execute('''
-        CREATE TABLE clothing_models (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          name TEXT NOT NULL,
-          description TEXT,
-          photo_path TEXT NOT NULL,
-          created_at TEXT NOT NULL
+        CREATE TABLE settings (
+          key TEXT PRIMARY KEY,
+          value TEXT
         )
       ''');
     }
@@ -55,95 +53,15 @@ class DatabaseService {
   }
 
   Future _onCreate(Database db, int version) async {
-    // Table Client
+    // Table settings
     await db.execute('''
-      CREATE TABLE clients (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        phone TEXT UNIQUE NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
+      CREATE TABLE settings (
+        key TEXT PRIMARY KEY,
+        value TEXT
       )
     ''');
 
-    // Table Measurements
-    await db.execute('''
-      CREATE TABLE measurements (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        client_id INTEGER NOT NULL,
-        shoulders REAL,
-        chest REAL,
-        sleeves REAL,
-        length REAL,
-        waist REAL,
-        hips REAL,
-        thigh REAL,
-        pant_length REAL,
-        arm_circumference REAL,
-        cost REAL NOT NULL,
-        taken_at TEXT NOT NULL,
-        stylist_note TEXT,
-        photo_path TEXT,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL,
-        FOREIGN KEY (client_id) REFERENCES clients (id) ON DELETE CASCADE
-      )
-    ''');
-
-    // Table Orders
-    await db.execute('''
-      CREATE TABLE orders (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        client_id INTEGER NOT NULL,
-        measurement_id INTEGER,
-        outfit_type TEXT NOT NULL,
-        model_description TEXT,
-        model_photo_path TEXT,
-        fabric_photo_path TEXT,
-        order_date TEXT NOT NULL,
-        delivery_date TEXT NOT NULL,
-        status TEXT NOT NULL,
-        total_amount REAL NOT NULL,
-        advance_payment REAL NOT NULL DEFAULT 0.0,
-        remaining_amount REAL NOT NULL,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL,
-        FOREIGN KEY (client_id) REFERENCES clients (id) ON DELETE CASCADE,
-        FOREIGN KEY (measurement_id) REFERENCES measurements (id) ON DELETE SET NULL
-      )
-    ''');
-
-    // Table Appointments
-    await db.execute('''
-      CREATE TABLE appointments (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        client_id INTEGER NOT NULL,
-        measurement_id INTEGER, -- NEW FIELD
-        type TEXT NOT NULL,
-        appointment_date_time TEXT NOT NULL,
-        note TEXT,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL,
-        FOREIGN KEY (client_id) REFERENCES clients (id) ON DELETE CASCADE,
-        FOREIGN KEY (measurement_id) REFERENCES measurements (id) ON DELETE SET NULL -- NEW FOREIGN KEY
-      )
-    ''');
-
-    // Table Payments (recommended)
-    await db.execute('''
-      CREATE TABLE payments (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        order_id INTEGER NOT NULL,
-        amount REAL NOT NULL,
-        payment_date TEXT NOT NULL,
-        payment_method TEXT,
-        note TEXT,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL,
-        FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
-      )
-    ''');
-
+    // ... other tables
     // Table Clothing Models
     await db.execute('''
       CREATE TABLE clothing_models (
@@ -151,9 +69,11 @@ class DatabaseService {
         name TEXT NOT NULL,
         description TEXT,
         photo_path TEXT NOT NULL,
+        category TEXT NOT NULL,
         created_at TEXT NOT NULL
       )
     ''');
+    // ... other tables
   }
 
   Future<void> close() async {

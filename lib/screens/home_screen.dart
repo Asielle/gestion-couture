@@ -1,17 +1,43 @@
 import 'package:flutter/material.dart';
-import 'package:omega_clothing/screens/client_list_screen.dart';
-import 'package:omega_clothing/screens/order_list_screen.dart';
-import 'package:omega_clothing/screens/appointment_list_screen.dart';
-import 'package:omega_clothing/screens/dashboard_screen.dart';
+import 'package:gestion_couture/screens/client_list_screen.dart';
+import 'package:gestion_couture/screens/order_list_screen.dart';
+import 'package:gestion_couture/screens/appointment_list_screen.dart';
+import 'package:gestion_couture/screens/dashboard_screen.dart';
+import 'package:gestion_couture/screens/stock_list_screen.dart';
+import 'package:gestion_couture/screens/catalog_list_screen.dart';
+import 'package:gestion_couture/services/local_storage_service.dart'; // NEW IMPORT
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  String _managerName = '';
+  String _fashionHouseName = '';
+  final LocalStorageService _localStorageService = LocalStorageService();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadConfig();
+  }
+
+  Future<void> _loadConfig() async {
+    final config = await _localStorageService.loadConfig();
+    setState(() {
+      _managerName = config['managerName'] ?? 'Utilisateur';
+      _fashionHouseName = config['fashionHouseName'] ?? 'Votre Atelier';
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Oméga Clothing'),
+        title: Text(_fashionHouseName), // Dynamic title
       ),
       body: Column( // Use Column to push copyright to bottom
         children: [
@@ -21,12 +47,19 @@ class HomeScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'Bienvenue chez Oméga Clothing',
+                    'Bienvenue $_managerName', // Dynamic welcome
                     style: Theme.of(context).textTheme.headlineMedium,
+                    textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 10),
                   Text(
-                    'Votre solution de gestion de maison de couture.',
+                    'sur $_fashionHouseName,', // Dynamic fashion house name
+                    style: Theme.of(context).textTheme.titleLarge,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'votre application de gestion de votre maison de couture.',
                     style: Theme.of(context).textTheme.titleMedium,
                     textAlign: TextAlign.center,
                   ),
@@ -55,12 +88,32 @@ class HomeScreen extends StatelessWidget {
                     onPressed: () {
                       Navigator.push(
                         context,
+                        MaterialPageRoute(builder: (context) => const CatalogListScreen()),
+                      );
+                    },
+                    child: const Text('Catalogue & Moodboard'),
+                  ),
+                  const SizedBox(height: 10),
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
                         MaterialPageRoute(builder: (context) => const AppointmentListScreen()),
                       );
                     },
                     child: const Text('Gérer les rendez-vous'),
                   ),
-                  const SizedBox(height: 10), // Add spacing for the new button
+                  const SizedBox(height: 10),
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => const StockListScreen()),
+                      );
+                    },
+                    child: const Text('Gérer le stock'),
+                  ),
+                  const SizedBox(height: 10),
                   ElevatedButton(
                     onPressed: () {
                       Navigator.push(
@@ -93,3 +146,4 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
+

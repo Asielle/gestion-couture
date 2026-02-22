@@ -1,6 +1,6 @@
 import 'package:sqflite/sqflite.dart';
-import 'package:omega_clothing/models/measurement.dart';
-import 'package:omega_clothing/services/database_service.dart';
+import 'package:gestion_couture/models/measurement.dart';
+import 'package:gestion_couture/services/database_service.dart';
 
 class MeasurementService {
   final DatabaseService _databaseService = DatabaseService();
@@ -59,3 +59,4 @@ class MeasurementService {
     );
   }
 }
+

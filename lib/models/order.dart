@@ -1,19 +1,25 @@
 import 'package:flutter/material.dart';
 
 enum OrderStatus {
-  inProgress, // En cours
-  inTailoring, // En couture
-  ready, // Prête
-  delivered, // Livrée
+  waiting,     // En attente
+  cutting,     // Coupe
+  tailoring,   // Couture
+  finishing,   // Finitions
+  ready,       // Prête
+  delivered,   // Livrée
 }
 
 extension OrderStatusExtension on OrderStatus {
   String toLocalizedString() {
     switch (this) {
-      case OrderStatus.inProgress:
-        return 'En cours';
-      case OrderStatus.inTailoring:
-        return 'En couture';
+      case OrderStatus.waiting:
+        return 'En attente';
+      case OrderStatus.cutting:
+        return 'Coupe';
+      case OrderStatus.tailoring:
+        return 'Couture';
+      case OrderStatus.finishing:
+        return 'Finitions';
       case OrderStatus.ready:
         return 'Prête';
       case OrderStatus.delivered:
@@ -23,14 +29,18 @@ extension OrderStatusExtension on OrderStatus {
 
   Color toColor() {
     switch (this) {
-      case OrderStatus.inProgress:
-        return Colors.yellow; // Jaune pour 'en cours'
-      case OrderStatus.inTailoring:
-        return Colors.orange; // Orange pour 'en couture' - une nuance entre jaune et rouge
+      case OrderStatus.waiting:
+        return Colors.grey;
+      case OrderStatus.cutting:
+        return Colors.purple;
+      case OrderStatus.tailoring:
+        return Colors.orange;
+      case OrderStatus.finishing:
+        return Colors.pink;
       case OrderStatus.ready:
-        return Colors.green; // Vert pour 'prête'
+        return Colors.green;
       case OrderStatus.delivered:
-        return Colors.blue; // Bleu pour 'livrée' - une couleur de fin
+        return Colors.blue;
     }
   }
 }

@@ -1,6 +1,6 @@
 import 'package:sqflite/sqflite.dart';
-import 'package:omega_clothing/models/client.dart';
-import 'package:omega_clothing/services/database_service.dart';
+import 'package:gestion_couture/models/client.dart';
+import 'package:gestion_couture/services/database_service.dart';
 
 class ClientService {
   final DatabaseService _databaseService = DatabaseService();
@@ -66,3 +66,4 @@ class ClientService {
     );
   }
 }
+

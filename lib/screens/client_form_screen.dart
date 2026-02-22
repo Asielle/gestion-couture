@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:omega_clothing/models/client.dart';
-import 'package:omega_clothing/services/client_service.dart';
+import 'package:gestion_couture/models/client.dart';
+import 'package:gestion_couture/services/client_service.dart';
 
 class ClientFormScreen extends StatefulWidget {
   final Client? client; // Optional client for editing
@@ -122,3 +122,4 @@ class _ClientFormScreenState extends State<ClientFormScreen> {
     );
   }
 }
+

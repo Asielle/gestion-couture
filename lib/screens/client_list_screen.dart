@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:omega_clothing/models/client.dart';
-import 'package:omega_clothing/services/client_service.dart';
-import 'package:omega_clothing/screens/client_form_screen.dart';
-import 'package:omega_clothing/screens/client_detail_screen.dart';
+import 'package:gestion_couture/models/client.dart';
+import 'package:gestion_couture/services/client_service.dart';
+import 'package:gestion_couture/screens/client_form_screen.dart';
+import 'package:gestion_couture/screens/client_detail_screen.dart';
 
 class ClientListScreen extends StatefulWidget {
   const ClientListScreen({super.key});
@@ -37,10 +37,10 @@ class _ClientListScreenState extends State<ClientListScreen> {
           preferredSize: const Size.fromHeight(kToolbarHeight),
           child: Padding(
             padding: const EdgeInsets.all(8.0),
-            child: TextField(
+                  child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'Rechercher par nom ou téléphone...',
+                  hintText: 'Rechercher par nom ou téléphone...',
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.clear),
                   onPressed: () {
@@ -79,8 +79,8 @@ class _ClientListScreenState extends State<ClientListScreen> {
                 return Card(
                   margin: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
                   child: ListTile(
-                    title: Text(client.name),
-                    subtitle: Text(client.phone),
+                      title: Text(client.name),
+                      subtitle: Text(client.phone),
                     onTap: () async {
                       await Navigator.push(
                         context,
@@ -122,3 +122,4 @@ class _ClientListScreenState extends State<ClientListScreen> {
     );
   }
 }
+

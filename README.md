@@ -1,8 +1,8 @@
-# Oméga Clothing
+# Gestion Couture App
 
 ## Solution de gestion intelligente pour maisons de couture en Afrique
 
-Oméga Clothing est une application mobile Flutter conçue pour digitaliser et optimiser la gestion des maisons de couture, en mettant l'accent sur l'organisation du travail, la réduction des erreurs, l'amélioration de l'expérience client et l'exploitation intelligente des données.
+Gestion Couture App est une application mobile Flutter conçue pour digitaliser et optimiser la gestion des maisons de couture, en mettant l'accent sur l'organisation du travail, la réduction des erreurs, l'amélioration de l'expérience client et l'exploitation intelligente des données.
 
 ## Fonctionnalités principales
 
@@ -30,7 +30,7 @@ Oméga Clothing est une application mobile Flutter conçue pour digitaliser et o
 1.  **Cloner le dépôt :**
     ```bash
     git clone [URL_DU_DEPOT]
-    cd omega_clothing
+    cd gestion_couture
     ```
 2.  **Installer les dépendances Flutter :**
     ```bash
@@ -40,7 +40,7 @@ Oméga Clothing est une application mobile Flutter conçue pour digitaliser et o
     ```bash
     flutter run
     ```
-    Assurez-vous d'avoir un émulateur Android ou un appareil connecté.
+    Assurez-se d'avoir un émulateur Android ou un appareil connecté.
 
 ## Structure du projet
 

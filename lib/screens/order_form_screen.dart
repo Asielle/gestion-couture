@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:omega_clothing/models/client.dart';
-import 'package:omega_clothing/models/order.dart';
-import 'package:omega_clothing/models/measurement.dart';
-import 'package:omega_clothing/models/clothing_model.dart';
-import 'package:omega_clothing/services/client_service.dart';
-import 'package:omega_clothing/services/order_service.dart';
-import 'package:omega_clothing/services/measurement_service.dart';
-import 'package:omega_clothing/screens/catalog_list_screen.dart';
-import 'package:omega_clothing/screens/measurement_form_screen.dart'; // Import MeasurementFormScreen
+import 'package:gestion_couture/models/client.dart';
+import 'package:gestion_couture/models/order.dart';
+import 'package:gestion_couture/models/measurement.dart';
+import 'package:gestion_couture/models/clothing_model.dart';
+import 'package:gestion_couture/services/client_service.dart';
+import 'package:gestion_couture/services/order_service.dart';
+import 'package:gestion_couture/services/measurement_service.dart';
+import 'package:gestion_couture/screens/catalog_list_screen.dart';
+import 'package:gestion_couture/screens/measurement_form_screen.dart'; // Import MeasurementFormScreen
 import 'package:intl/intl.dart';
 import 'package:image_picker/image_picker.dart';
+ 
 import 'dart:io';
 
 class OrderFormScreen extends StatefulWidget {
@@ -38,7 +39,7 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
   List<Measurement> _measurements = [];
   DateTime _orderDate = DateTime.now();
   DateTime _deliveryDate = DateTime.now().add(const Duration(days: 7)); // Default 1 week delivery
-  OrderStatus _selectedStatus = OrderStatus.inProgress;
+  OrderStatus _selectedStatus = OrderStatus.waiting;
 
   final ImagePicker _picker = ImagePicker();
   File? _modelPhoto;
@@ -198,7 +199,10 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
     );
   }
 
+
   Future<void> _saveOrder() async {
+    // Accès permanent : suppression des vérifications d'abonnement
+
     if (_formKey.currentState!.validate()) {
       if (_selectedClient == null) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -480,3 +484,4 @@ class _OrderFormScreenState extends State<OrderFormScreen> {
     );
   }
 }
+

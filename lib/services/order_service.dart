@@ -1,8 +1,8 @@
 import 'package:sqflite/sqflite.dart';
-import 'package:omega_clothing/models/order.dart';
-import 'package:omega_clothing/services/database_service.dart';
-import 'package:omega_clothing/services/notification_service.dart';
-import 'package:omega_clothing/services/client_service.dart';
+import 'package:gestion_couture/models/order.dart';
+import 'package:gestion_couture/services/database_service.dart';
+import 'package:gestion_couture/services/notification_service.dart';
+import 'package:gestion_couture/services/client_service.dart';
 
 class OrderService {
   final DatabaseService _databaseService = DatabaseService();
@@ -26,7 +26,7 @@ class OrderService {
           'Livraison en attente: ${order.outfitType}',
           'La commande de ${client.name} est prévue pour le ${order.deliveryDate.day}/${order.deliveryDate.month}.',
           order.deliveryDate.subtract(const Duration(hours: 9)), // 9 hours before delivery date
-          'order_delivery_${id}',
+          'order_delivery_$id',
         );
       }
     }
@@ -149,13 +149,25 @@ class OrderService {
     final db = await _databaseService.database;
     List<Map<String, dynamic>> maps = await db.query(
       'orders',
-      where: 'status = ? OR status = ?',
-      whereArgs: [OrderStatus.inProgress.name, OrderStatus.inTailoring.name],
+      where: 'status NOT IN (?, ?)',
+      whereArgs: [OrderStatus.delivered.name, OrderStatus.ready.name],
       orderBy: 'delivery_date ASC',
     );
     return List.generate(maps.length, (i) {
       return Order.fromMap(maps[i]);
     });
+  }
+
+  Future<double> getTotalRevenue() async {
+    final db = await _databaseService.database;
+    final List<Map<String, dynamic>> result = await db.rawQuery('SELECT SUM(total_amount) as total FROM orders');
+    return (result.first['total'] as num?)?.toDouble() ?? 0.0;
+  }
+
+  Future<double> getTotalPendingPayments() async {
+    final db = await _databaseService.database;
+    final List<Map<String, dynamic>> result = await db.rawQuery('SELECT SUM(remaining_amount) as total FROM orders');
+    return (result.first['total'] as num?)?.toDouble() ?? 0.0;
   }
 
   Future<Map<int, int>> getOrdersCountPerClient() async {
@@ -209,3 +221,4 @@ class OrderService {
     });
   }
 }
+

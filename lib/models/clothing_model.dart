@@ -3,6 +3,7 @@ class ClothingModel {
   final String name;
   final String? description;
   final String photoPath;
+  final String category; // 'Création' or 'Inspiration'
   final DateTime createdAt;
 
   ClothingModel({
@@ -10,6 +11,7 @@ class ClothingModel {
     required this.name,
     this.description,
     required this.photoPath,
+    required this.category,
     required this.createdAt,
   });
 
@@ -19,6 +21,7 @@ class ClothingModel {
       'name': name,
       'description': description,
       'photo_path': photoPath,
+      'category': category,
       'created_at': createdAt.toIso8601String(),
     };
   }
@@ -29,6 +32,7 @@ class ClothingModel {
       name: map['name'],
       description: map['description'],
       photoPath: map['photo_path'],
+      category: map['category'] ?? 'Inspiration',
       createdAt: DateTime.parse(map['created_at']),
     );
   }

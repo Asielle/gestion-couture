@@ -1,6 +1,6 @@
 import 'package:sqflite/sqflite.dart';
-import 'package:omega_clothing/models/payment.dart';
-import 'package:omega_clothing/services/database_service.dart';
+import 'package:gestion_couture/models/payment.dart';
+import 'package:gestion_couture/services/database_service.dart';
 
 class PaymentService {
   final DatabaseService _databaseService = DatabaseService();
@@ -77,3 +77,4 @@ class PaymentService {
     return 0.0;
   }
 }
+

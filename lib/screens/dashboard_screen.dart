@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:omega_clothing/models/order.dart';
-import 'package:omega_clothing/services/order_service.dart';
-import 'package:omega_clothing/services/payment_service.dart'; // For monthly revenue
-import 'package:omega_clothing/services/client_service.dart'; // For active clients
+import 'package:gestion_couture/models/order.dart';
+import 'package:gestion_couture/services/order_service.dart';
+import 'package:gestion_couture/services/payment_service.dart'; // For monthly revenue
+// For active clients
 import 'package:intl/intl.dart';
-import 'package:omega_clothing/screens/order_form_screen.dart';
-import 'package:omega_clothing/screens/client_form_screen.dart';
-import 'package:omega_clothing/screens/catalog_list_screen.dart';
+import 'package:gestion_couture/screens/order_form_screen.dart';
+import 'package:gestion_couture/screens/client_form_screen.dart';
+import 'package:gestion_couture/screens/catalog_list_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -18,12 +18,14 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   final OrderService _orderService = OrderService();
   final PaymentService _paymentService = PaymentService();
-  final ClientService _clientService = ClientService(); // Might need more advanced methods
+  // ClientService removed (unused)
 
   late Future<Map<OrderStatus, int>> _orderStatusCountsFuture;
   late Future<List<Order>> _upcomingDeliveriesFuture;
   late Future<double> _monthlyRevenueFuture;
-  late Future<Map<String, int>> _activeClientsFuture; // Placeholder for now
+  late Future<double> _totalRevenueFuture;
+  late Future<double> _totalPendingFuture;
+  // _activeClientsFuture removed (unused)
 
   @override
   void initState() {
@@ -36,7 +38,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       _orderStatusCountsFuture = _orderService.getOrderStatusCounts();
       _upcomingDeliveriesFuture = _orderService.getUpcomingDeliveries();
       _monthlyRevenueFuture = _getMonthlyRevenue();
-      _activeClientsFuture = _getActiveClients(); // Implement this logic later
+      _totalRevenueFuture = _orderService.getTotalRevenue();
+      _totalPendingFuture = _orderService.getTotalPendingPayments();
+      // _activeClientsFuture removed
     });
   }
 
@@ -45,17 +49,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return await _paymentService.getTotalPaymentsForMonth(now.year, now.month);
   }
 
-  Future<Map<String, int>> _getActiveClients() async {
-    final Map<int, int> clientOrderCounts = await _orderService.getOrdersCountPerClient();
-    Map<String, int> activeClients = {};
-    for (var entry in clientOrderCounts.entries) {
-      final client = await _clientService.getClientById(entry.key);
-      if (client != null) {
-        activeClients[client.name] = entry.value;
-      }
-    }
-    return activeClients;
-  }
+  // Active clients helper removed (unused)
 
   @override
   Widget build(BuildContext context) {
@@ -131,10 +125,28 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Text('Aperçu Financier', style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 8),
             _buildMetricCard(
-              title: 'Revenus du mois de ${DateFormat('MMMM', 'fr').format(DateTime.now())}',
+              title: 'Chiffre d\'Affaires Global',
+              future: _totalRevenueFuture,
+              builder: (revenue) => Text(
+                NumberFormat.currency(locale: 'fr_FR', symbol: 'FCFA').format(revenue),
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: Colors.blue),
+              ),
+            ),
+            const SizedBox(height: 8),
+            _buildMetricCard(
+              title: 'Reste à encaisser (Argent dehors)',
+              future: _totalPendingFuture,
+              builder: (pending) => Text(
+                NumberFormat.currency(locale: 'fr_FR', symbol: 'FCFA').format(pending),
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: Colors.redAccent),
+              ),
+            ),
+            const SizedBox(height: 8),
+            _buildMetricCard(
+              title: 'Encaissements du mois (${DateFormat('MMMM', 'fr').format(DateTime.now())})',
               future: _monthlyRevenueFuture,
               builder: (revenue) => Text(
-                '${NumberFormat.currency(locale: 'fr_FR', symbol: 'FCFA').format(revenue)}',
+                NumberFormat.currency(locale: 'fr_FR', symbol: 'FCFA').format(revenue),
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: Colors.green),
               ),
             ),
@@ -171,7 +183,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             final status = counts.keys.elementAt(index);
             final count = counts[status]!;
             return Card(
-              color: status.toColor().withOpacity(0.1),
+              color: status.toColor().withAlpha((0.1 * 255).round()),
               child: Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: Column(
@@ -259,3 +271,4 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 }
+

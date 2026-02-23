@@ -56,3 +56,18 @@ lib/
 ## Licence
 
 [À DÉTERMINER]
+
+## Pages et permissions ajoutées
+
+- Privacy policy page for GitHub Pages:
+
+- File: `docs/privacy_policy.html`
+- To publish on GitHub Pages: push your branch to GitHub, go to the repository Settings → Pages, select the `docs/` folder as the source, then save. The policy will be available at:
+
+    https://<your-github-username>.github.io/<repo>/privacy_policy.html
+
+    Replace `<your-github-username>` and `<repo>` with your values and copy that URL into the Play Console Privacy Policy field.
+
+- Permission helper:
+
+- File: `lib/utils/permission_helper.dart` — helper to request `camera` runtime permission using `permission_handler`.

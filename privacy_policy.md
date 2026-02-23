@@ -33,7 +33,7 @@ Vous pouvez retirer l'accès à la caméra à tout moment via les paramètres de
 
 8. Contact
 
-Pour toute question relative à la confidentialité : remplacez@example.com
+Pour toute question relative à la confidentialité : asielle.wassa@gmail.com
 
 9. Hébergement de la politique
 
